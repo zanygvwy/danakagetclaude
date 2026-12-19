@@ -1,5 +1,15 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T00:00:00.000Z",
-  "links": []
+  "updatedAt": "2026-12-19T01:35:55.301Z",
+  "links": [
+    {
+      "id": "e12a542f-a8d9-492b-ac23-9297158bd43d",
+      "title": "DANA Kaget",
+      "url": "https://link.dana.id/danakaget?c=syasavbsm&r=dhBgDK&orderId=20261219101214515515010300166026714072004",
+      "note": "",
+      "status": "active",
+      "createdAt": "2026-12-19T01:35:48.590Z",
+      "expiresAt": null
+    }
+  ]
 }
