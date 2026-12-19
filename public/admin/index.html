@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin · DANA Kaget</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="admin">
+  <p id="boot" class="boot">Menghubungkan ke GitHub…</p>
+
+  <!-- ================= LOGIN ================= -->
+  <main id="view-login" class="login-wrap" hidden>
+    <form id="login-form" class="panel" autocomplete="off" novalidate>
+      <img class="logo" src="/assets/favicon.svg" alt="" width="48" height="48">
+      <h1 class="login-title">Masuk Admin</h1>
+      <p class="muted login-sub">Data link disimpan sebagai file JSON di repo GitHub-mu. Isi lokasi repo dan token akses.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="in-owner">Pemilik repo</label>
+          <input id="in-owner" name="owner" class="input" placeholder="username-github" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="field">
+          <label for="in-repo">Nama repo</label>
+          <input id="in-repo" name="repo" class="input" placeholder="dana-kaget" spellcheck="false" autocapitalize="off">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="in-branch">Branch</label>
+          <input id="in-branch" name="branch" class="input" placeholder="main" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="field">
+          <label for="in-path">Lokasi file data</label>
+          <input id="in-path" name="path" class="input" placeholder="public/data/links.json" spellcheck="false" autocapitalize="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="in-token">Token GitHub</label>
+        <input id="in-token" name="token" type="password" class="input" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        <p class="hint">Gunakan <em>fine-grained token</em> khusus repo ini dengan izin <strong>Contents: Read and write</strong>.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Buat token</a></p>
+      </div>
+
+      <label class="check"><input type="checkbox" name="remember"> Ingat token di perangkat ini</label>
+      <p id="login-error" class="error-text" role="alert"></p>
+      <button id="login-submit" class="btn btn-primary btn-block" type="submit">Masuk</button>
+    </form>
+  </main>
+
+  <!-- ================= APLIKASI ================= -->
+  <div id="view-app" hidden>
+    <header class="admin-bar">
+      <div class="admin-title">
+        <strong>Admin</strong>
+        <span id="repo-label" class="muted"></span>
+      </div>
+      <div class="admin-actions">
+        <span id="dirty-pill" class="pill" hidden>Belum disimpan</span>
+        <a class="btn btn-sm" href="/" target="_blank" rel="noopener">Lihat situs</a>
+        <button id="btn-reload" class="btn btn-sm" type="button">Muat ulang</button>
+        <button id="btn-logout" class="btn btn-sm" type="button">Keluar</button>
+        <button id="btn-save" class="btn btn-sm btn-primary" type="button" disabled>Simpan ke GitHub</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section id="stats" class="stats" aria-label="Ringkasan"></section>
+
+      <section class="toolbar">
+        <button id="btn-add" class="btn btn-primary" type="button">+ Tambah link</button>
+        <button id="btn-bulk" class="btn" type="button">+ Tambah banyak</button>
+        <div class="toolbar-search">
+          <label class="sr-only" for="search">Cari</label>
+          <input id="search" class="input" type="search" placeholder="Cari judul, link, catatan…" autocomplete="off">
+        </div>
+        <div>
+          <label class="sr-only" for="filter">Filter status</label>
+          <select id="filter" class="select">
+            <option value="all">Semua status</option>
+            <option value="active">Aktif</option>
+            <option value="expired">Habis</option>
+            <option value="hidden">Disembunyikan</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="listhead">
+        <label class="check"><input id="select-all" type="checkbox"> Pilih semua yang tampil</label>
+        <span id="visible-count" class="muted"></span>
+      </div>
+
+      <div id="bulkbar" class="bulkbar" hidden>
+        <strong id="bulk-count"></strong>
+        <button class="btn btn-sm" type="button" data-bulk="active">Aktifkan</button>
+        <button class="btn btn-sm" type="button" data-bulk="expired">Tandai habis</button>
+        <button class="btn btn-sm" type="button" data-bulk="hidden">Sembunyikan</button>
+        <button id="bulk-delete" class="btn btn-sm btn-danger" type="button">Hapus</button>
+        <button id="bulk-clear" class="btn btn-sm" type="button">Batal pilih</button>
+      </div>
+
+      <ul id="rows" class="rows"></ul>
+      <div id="empty" class="state" hidden>
+        <strong>Belum ada link.</strong>
+        <span>Klik “Tambah link” untuk mulai.</span>
+      </div>
+
+      <p class="foot-hint muted">Perubahan di sini baru berupa draf. Tekan <strong>Simpan ke GitHub</strong> (atau Ctrl/⌘ + S) untuk mengirimnya. Cloudflare Pages akan otomatis men-deploy ulang sekitar 1 menit setelahnya.</p>
+    </main>
+  </div>
+
+  <!-- ================= DIALOG ================= -->
+  <dialog id="dlg-edit" aria-labelledby="edit-title">
+    <form id="edit-form" novalidate>
+      <div class="dlg-head"><h2 id="edit-title">Tambah link</h2></div>
+      <div class="dlg-body">
+        <div class="field">
+          <label for="f-url">Link DANA Kaget</label>
+          <input id="f-url" name="url" class="input" type="text" inputmode="url" placeholder="https://link.dana.id/kaget?c=…" spellcheck="false" autocapitalize="off">
+          <p class="hint">Hanya link https dari dana.id yang diterima.</p>
+        </div>
+        <div class="field">
+          <label for="f-title">Judul</label>
+          <input id="f-title" name="title" class="input" maxlength="120" placeholder="DANA Kaget">
+        </div>
+        <div class="field">
+          <label for="f-note">Catatan (opsional)</label>
+          <textarea id="f-note" name="note" class="textarea" rows="2" maxlength="280" placeholder="Mis. kuota 10 orang, nominal Rp50.000"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status" name="status" class="select">
+              <option value="active">Aktif</option>
+              <option value="expired">Habis</option>
+              <option value="hidden">Disembunyikan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-expires">Habis otomatis pada (opsional)</label>
+            <input id="f-expires" name="expires" class="input" type="datetime-local">
+          </div>
+        </div>
+        <p id="edit-error" class="error-text" role="alert"></p>
+      </div>
+      <div class="dlg-foot">
+        <button id="edit-cancel" class="btn" type="button">Batal</button>
+        <button class="btn btn-primary" type="submit">Terapkan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-bulk" aria-labelledby="bulk-title">
+    <form id="bulk-form" novalidate>
+      <div class="dlg-head"><h2 id="bulk-title">Tambah banyak link</h2></div>
+      <div class="dlg-body">
+        <div class="field">
+          <label for="bulk-text">Satu link per baris</label>
+          <textarea id="bulk-text" class="textarea tall" rows="8" spellcheck="false" placeholder="https://link.dana.id/kaget?c=AAA&#10;Kaget siang | https://link.dana.id/kaget?c=BBB"></textarea>
+          <p class="hint">Format bebas: tempel link saja, atau <code>Judul | link</code>. Link ganda dan yang tidak valid dilewati.</p>
+        </div>
+        <p id="bulk-preview" class="muted"></p>
+        <p id="bulk-error" class="error-text" role="alert"></p>
+      </div>
+      <div class="dlg-foot">
+        <button id="bulk-cancel" class="btn" type="button">Batal</button>
+        <button class="btn btn-primary" type="submit">Tambahkan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <div class="dlg-head"><h2 id="confirm-title">Konfirmasi</h2></div>
+      <div class="dlg-body"><p id="confirm-msg"></p></div>
+      <div class="dlg-foot">
+        <button class="btn" value="cancel" autofocus>Batal</button>
+        <button id="confirm-ok" class="btn btn-primary" value="ok">Ya</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/assets/config.js"></script>
+  <script src="/assets/common.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kumpulan Link DANA Kaget</title>
+  <meta name="description" content="Kumpulan link DANA Kaget terbaru. Klaim cepat sebelum kehabisan.">
+  <meta name="theme-color" content="#0b74c4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kumpulan Link DANA Kaget">
+  <meta property="og:description" content="Link DANA Kaget terbaru di satu tempat. Siapa cepat, dia dapat!">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="hero wrap">
+    <img class="logo" src="/assets/favicon.svg" alt="" width="56" height="56">
+    <h1 id="site-name">Kumpulan Link DANA Kaget</h1>
+    <p id="tagline">Link DANA Kaget terbaru di satu tempat. Siapa cepat, dia dapat!</p>
+  </header>
+
+  <main class="wrap">
+    <div class="notice" role="note">
+      <span aria-hidden="true">⚠️</span>
+      <p><strong>Waspada penipuan.</strong> DANA Kaget tidak pernah meminta PIN, OTP, atau kode verifikasi. Jangan bagikan data tersebut kepada siapa pun.</p>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label class="sr-only" for="search">Cari link</label>
+        <input id="search" class="input" type="search" placeholder="Cari link…" autocomplete="off">
+      </div>
+      <div class="chips" role="group" aria-label="Filter status">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">Semua</button>
+        <button class="chip" type="button" data-filter="active" aria-pressed="false">Aktif</button>
+        <button class="chip" type="button" data-filter="expired" aria-pressed="false">Habis</button>
+      </div>
+    </div>
+
+    <div class="summary">
+      <span id="summary-count" aria-live="polite"></span>
+      <span class="summary-right">
+        <span id="updated"></span>
+        <button id="refresh" class="btn btn-sm" type="button">Perbarui</button>
+      </span>
+    </div>
+
+    <div id="skeleton" class="skeleton-list" aria-hidden="true">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+
+    <div id="error" class="state" role="alert" hidden>
+      <strong>Daftar link gagal dimuat.</strong>
+      <span>Periksa koneksi internetmu lalu coba lagi.</span>
+      <button id="retry" class="btn btn-primary" type="button">Coba lagi</button>
+    </div>
+
+    <ul id="list" class="list"></ul>
+
+    <div id="empty" class="state" hidden>
+      <strong id="empty-title">Belum ada link.</strong>
+      <span id="empty-text">Cek lagi nanti, link baru ditambahkan secara berkala.</span>
+    </div>
+  </main>
+
+  <footer class="footer wrap">
+    <p>Situs ini tidak resmi dan tidak berafiliasi dengan DANA. Nama DANA dan DANA Kaget adalah milik pemiliknya masing-masing.</p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/assets/config.js"></script>
+  <script src="/assets/common.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
