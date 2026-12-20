@@ -3,76 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kumpulan Link DANA Kaget</title>
-  <meta name="description" content="Kumpulan link DANA Kaget terbaru. Klaim cepat sebelum kehabisan.">
-  <meta name="theme-color" content="#0b74c4">
+  <title>Pojok Kaget: DANA Kaget aktif dengan hitung mundur</title>
+  <meta name="description" content="Kumpulan link DANA Kaget yang masih aktif, lengkap dengan hitung mundur. Klaim sebelum waktunya habis.">
+  <meta name="theme-color" content="#1f5bff">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Kumpulan Link DANA Kaget">
-  <meta property="og:description" content="Link DANA Kaget terbaru di satu tempat. Siapa cepat, dia dapat!">
+  <meta property="og:site_name" content="Pojok Kaget">
+  <meta property="og:title" content="Pojok Kaget: DANA Kaget aktif dengan hitung mundur">
+  <meta property="og:description" content="Kumpulan link DANA Kaget yang masih aktif, lengkap dengan hitung mundur. Klaim sebelum waktunya habis.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="preload" href="/fonts/bricolage-wdth.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body>
-  <header class="hero wrap">
-    <img class="logo" src="/assets/favicon.svg" alt="" width="56" height="56">
-    <h1 id="site-name">Kumpulan Link DANA Kaget</h1>
-    <p id="tagline">Link DANA Kaget terbaru di satu tempat. Siapa cepat, dia dapat!</p>
+<body data-page="active">
+  <a class="skip" href="#isi">Langsung ke isi</a>
+  <header class="wrap site-header">
+    <a class="brand" href="/"><svg viewBox="0 0 34 34" aria-hidden="true" focusable="false"><path d="M5 6h24a1 1 0 0 1 1 1v6.2a3.8 3.8 0 0 0 0 7.6V27a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6.2a3.8 3.8 0 0 0 0-7.6V7a1 1 0 0 1 1-1z" fill="#ffd43b"/><path d="M22 9.5v15" stroke="#1f5bff" stroke-width="1.8" stroke-dasharray="2.2 2.6" fill="none"/></svg><span>Pojok Kaget</span></a>
+    <nav class="nav" aria-label="Utama"><a href="/" aria-current="page">DANA Kaget aktif<span class="count" id="nav-count" hidden></span></a><a href="/histori">Histori</a></nav>
   </header>
-
-  <main class="wrap">
-    <div class="notice" role="note">
-      <span aria-hidden="true">⚠️</span>
-      <p><strong>Waspada penipuan.</strong> DANA Kaget tidak pernah meminta PIN, OTP, atau kode verifikasi. Jangan bagikan data tersebut kepada siapa pun.</p>
+  <main id="isi" class="wrap">
+    <div class="page-head">
+      <h1>DANA Kaget yang masih bisa diklaim</h1>
+      <p class="lede"><span id="lede">Memuat daftar…</span></p>
     </div>
-
-    <div class="controls">
-      <div>
-        <label class="sr-only" for="search">Cari link</label>
-        <input id="search" class="input" type="search" placeholder="Cari link…" autocomplete="off">
-      </div>
-      <div class="chips" role="group" aria-label="Filter status">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true">Semua</button>
-        <button class="chip" type="button" data-filter="active" aria-pressed="false">Aktif</button>
-        <button class="chip" type="button" data-filter="expired" aria-pressed="false">Habis</button>
-      </div>
-    </div>
-
-    <div class="summary">
-      <span id="summary-count" aria-live="polite"></span>
-      <span class="summary-right">
-        <span id="updated"></span>
-        <button id="refresh" class="btn btn-sm" type="button">Perbarui</button>
-      </span>
-    </div>
-
-    <div id="skeleton" class="skeleton-list" aria-hidden="true">
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-    </div>
-
-    <div id="error" class="state" role="alert" hidden>
-      <strong>Daftar link gagal dimuat.</strong>
-      <span>Periksa koneksi internetmu lalu coba lagi.</span>
-      <button id="retry" class="btn btn-primary" type="button">Coba lagi</button>
-    </div>
-
-    <ul id="list" class="list"></ul>
-
-    <div id="empty" class="state" hidden>
-      <strong id="empty-title">Belum ada link.</strong>
-      <span id="empty-text">Cek lagi nanti, link baru ditambahkan secara berkala.</span>
-    </div>
+    <div id="list"></div>
+    <noscript><div class="state"><h2>JavaScript dimatikan</h2><p>Daftar link dimuat lewat JavaScript. Aktifkan JavaScript di browsermu lalu muat ulang halaman ini.</p></div></noscript>
+    <aside class="notice">
+      <p><strong>Jangan bagikan PIN atau OTP.</strong> Menerima DANA Kaget tidak pernah meminta keduanya. Kalau ada yang memintanya, itu penipuan.</p>
+      <p>Situs ini tidak resmi. Baca <a href="/disclaimer">disclaimer</a>.</p>
+    </aside>
   </main>
-
-  <footer class="footer wrap">
-    <p>Situs ini tidak resmi dan tidak berafiliasi dengan DANA. Nama DANA dan DANA Kaget adalah milik pemiliknya masing-masing.</p>
+  <footer class="wrap site-footer">
+    <nav aria-label="Informasi"><a href="/tentang">Tentang</a><a href="/kontak">Kontak</a><a href="/disclaimer">Disclaimer</a><a href="/peta-situs">Peta situs</a></nav>
+    <p>Pojok Kaget tidak resmi dan tidak berafiliasi dengan DANA. Jangan pernah membagikan PIN atau OTP kepada siapa pun.</p>
   </footer>
-
-  <div id="toasts" class="toasts" aria-live="polite"></div>
-
-  <script src="/assets/config.js"></script>
-  <script src="/assets/common.js"></script>
-  <script src="/assets/app.js"></script>
+  <script src="/assets/core.js" defer></script>
+  <script src="/assets/app.js" defer></script>
 </body>
 </html>

@@ -1,148 +1,107 @@
-# Kumpulan Link DANA Kaget
+# Pojok Kaget
 
-Situs statis (HTML + CSS + JS biasa, tanpa build) untuk menampilkan daftar link DANA Kaget, lengkap dengan **admin panel** untuk menambah, mengedit, dan menghapus link.
+Situs DANA Kaget dengan hitung mundur, halaman histori, dan admin panel berpassword.
 
-- Kode & data disimpan di **GitHub**
-- Di-host di **Cloudflare Pages** (gratis)
-- Admin panel menyimpan perubahan langsung ke repo lewat GitHub API → setiap simpan = 1 commit → Cloudflare otomatis deploy ulang
+- **Frontend:** HTML, CSS, dan JS biasa. Tanpa framework dan tanpa langkah build.
+- **Backend:** Cloudflare Pages Functions (folder `functions/`).
+- **Database:** Cloudflare D1 (SQLite). Link disimpan di database, jadi menambah, mengedit, atau menghapus link **tidak memicu build ataupun commit**. Perubahan langsung terlihat di situs.
+- **Login admin:** satu password yang kamu atur sendiri di Cloudflare.
+
+## Cara kerja
+
+1. Kamu membuat DANA Kaget di aplikasi DANA, lalu menempelkan link-nya di `/admin/`.
+2. Begitu kamu menekan **Tayangkan sekarang**, hitung mundur mulai dari **23 jam 57 menit** (24 jam dikurangi 3 menit jeda).
+3. Selama waktu berjalan, link tampil di halaman **DANA Kaget aktif** (`/`) dengan tombol Klaim.
+4. Setelah habis, link otomatis pindah ke **Histori** (`/histori`). Tombol klaim dan URL-nya tidak lagi ditampilkan.
+5. Kamu juga bisa mengakhiri sebuah tiket lebih awal, membukanya lagi (selama masa tayangnya belum lewat), mengedit judul dan catatan, atau menghapusnya permanen.
+
+Status ditentukan dari jam server, jadi tiket yang kedaluwarsa pindah ke Histori tanpa perlu ada yang menyimpan apa pun.
 
 ## Struktur
 
 ```
-public/                    ← folder yang di-deploy (Build output directory)
-├─ index.html              halaman publik
-├─ admin/                  admin panel (index.html, admin.js, admin.css)
-├─ assets/                 config.js, common.js, app.js, style.css, favicon.svg
-├─ data/links.json         DATA link (diubah lewat admin)
-├─ _headers                header keamanan Cloudflare Pages (CSP, noindex admin, dll.)
-└─ robots.txt
+public/                  folder yang dipublikasikan (Build output directory)
+├─ index.html            DANA Kaget aktif
+├─ histori.html          Histori
+├─ tentang.html, kontak.html, disclaimer.html, peta-situs.html, 404.html
+├─ admin/                admin panel (noindex)
+├─ assets/               site.css, core.js, app.js, favicon.svg
+├─ fonts/                Bricolage Grotesque (lisensi OFL, di-host sendiri)
+└─ _headers              header keamanan (CSP, noindex untuk admin)
+functions/
+├─ api/[[path]].js       API publik + admin
+├─ robots.txt.js         /robots.txt (dinamis, mengikuti domain)
+├─ sitemap.xml.js        /sitemap.xml (dinamis, mengikuti domain)
+└─ _lib/                 util, pengaturan situs
+db/schema.sql            skema database D1
+scripts/build-pages.mjs  pembuat halaman HTML statis (dijalankan manual)
 ```
 
-## 1. Taruh di GitHub
+## Pasang di Cloudflare (sekali saja)
 
-```bash
-cd dana-kaget
-git init
-git add .
-git commit -m "Situs DANA Kaget"
-git branch -M main
-git remote add origin https://github.com/USERNAME/NAMA-REPO.git
-git push -u origin main
-```
+### 1. Buat database D1
+1. Dashboard Cloudflare, **Storage & databases**, **D1 SQL database**, **Create database**. Beri nama, misalnya `pojok-kaget`.
+2. Buka database itu, tab **Console**, tempel seluruh isi `db/schema.sql`, lalu jalankan.
 
-Repo boleh public maupun private.
+### 2. Buat proyek Pages dari repo ini
+1. **Workers & Pages**, **Create application**, lanjut ke **Pages**, **Import an existing Git repository**, pilih repo ini.
+2. Pengaturan build:
 
-## 2. Deploy ke Cloudflare Pages
-
-1. Dashboard Cloudflare → **Workers & Pages** → **Create application** → lanjut ke **Pages** → **Import an existing Git repository**.
-2. Pilih repo tadi (beri akses GitHub bila diminta) → **Begin setup**.
-3. Isi pengaturan build:
    | Kolom | Isi |
    |---|---|
    | Production branch | `main` |
    | Framework preset | None |
    | Build command | `exit 0` (atau kosongkan) |
    | Build output directory | `public` |
-4. **Save and Deploy**. Situs aktif di `https://NAMA-PROYEK.pages.dev`; domain sendiri bisa ditambahkan di tab *Custom domains*.
 
-> Tampilan dashboard Cloudflare bisa sedikit berubah dari waktu ke waktu. Intinya: hubungkan repo Git, tanpa build command, output directory `public`.
+3. **Save and Deploy**. Folder `functions/` terdeteksi otomatis.
 
-## 3. Buat token GitHub untuk admin
+### 3. Hubungkan database dan atur password
+Di proyek Pages, buka **Settings**:
 
-Admin panel butuh token supaya boleh menulis `data/links.json` ke repo-mu.
+1. **Bindings**, **Add**, **D1 database bindings**: *Variable name* diisi persis `DB`, lalu pilih database tadi.
+2. **Variables and Secrets**, **Add**:
+   - `ADMIN_PASSWORD`: password admin (minimal 8 karakter, makin panjang makin baik). Pilih **Encrypt** supaya jadi secret.
+   - `SESSION_SECRET` (opsional): teks acak panjang sebagai tambahan pengaman cookie sesi. Juga **Encrypt**.
+3. Lakukan langkah ini untuk **Production** (dan **Preview** bila ingin mencobanya).
+4. **Deployments**, **Retry deployment** (atau push commit baru) supaya binding dan variabel aktif.
 
-1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** (atau langsung: <https://github.com/settings/personal-access-tokens/new>).
-2. *Repository access*: **Only select repositories** → pilih repo ini saja.
-3. *Permissions → Repository permissions*: **Contents → Read and write** (Metadata read-only otomatis ikut).
-4. Atur masa berlaku (mis. 90 hari), lalu **Generate token** dan salin (`github_pat_…`).
+### 4. Masuk
+Buka `https://NAMA-PROYEK.pages.dev/admin/` lalu masukkan password. Domain sendiri bisa ditambahkan di tab **Custom domains**.
 
-## 4. Pakai admin panel
+**Mengganti password:** ubah `ADMIN_PASSWORD` di Cloudflare lalu deploy ulang. Semua sesi lama otomatis tidak berlaku.
 
-Buka `https://DOMAINMU/admin/` lalu isi:
+## Memakai admin
 
-| Kolom | Contoh |
-|---|---|
-| Pemilik repo | `username-github` |
-| Nama repo | `nama-repo` |
-| Branch | `main` |
-| Lokasi file data | `public/data/links.json` |
-| Token GitHub | `github_pat_…` |
+- **Tayangkan link:** tempel satu atau banyak link, atau teks bagikan utuh dari aplikasi DANA (link `dana.id` di dalamnya diambil otomatis). Judul dan catatan opsional. Ctrl atau ⌘ + Enter juga menayangkan.
+- **Tab Aktif:** hitung mundur langsung, tombol Salin link, Edit, Akhiri sekarang, Hapus.
+- **Tab Histori:** semua yang sudah kedaluwarsa atau diakhiri. Yang diakhiri lebih awal tapi masa tayangnya belum lewat bisa dibuka lagi.
+- Link duplikat otomatis dilewati. Hanya URL `https` dari `dana.id` dan subdomainnya yang diterima.
 
-Fitur:
+## Mengubah isi halaman
 
-- **Tambah link** satu per satu (judul, catatan, status, waktu habis otomatis)
-- **Tambah banyak**: tempel banyak link sekaligus, satu per baris (`link` saja atau `Judul | link`; link ganda & tidak valid otomatis dilewati)
-- **Edit**, **Hapus**, ubah status cepat (Aktif / Habis / Disembunyikan)
-- Pilih beberapa link → **Aktifkan / Tandai habis / Sembunyikan / Hapus** sekaligus
-- Cari & filter
-- Validasi: hanya URL **https** dari **dana.id** yang diterima, duplikat ditolak
-- Perubahan berupa **draf** dulu; tekan **Simpan ke GitHub** (atau Ctrl/⌘ + S) untuk mengirim satu commit
-- Deteksi konflik: bila data di GitHub berubah dari tempat lain, simpan ditolak dan kamu diminta **Muat ulang**
+Halaman statis dibuat dari satu templat. Untuk mengubah teks (Tentang, Kontak, Disclaimer, nama situs, email):
 
-Setelah menyimpan, situs publik terbarui begitu Cloudflare selesai deploy (±1 menit). Halaman publik juga memuat ulang datanya otomatis tiap 1 menit.
+1. Edit `scripts/build-pages.mjs` (isi halaman) atau `functions/_lib/site.js` (nama situs, email, daftar halaman, lama timer).
+2. Jalankan `node scripts/build-pages.mjs`.
+3. Commit hasilnya (`public/*.html`). Cloudflare men-deploy sekali, tanpa build.
 
-> **Hemat build:** paket gratis Cloudflare Pages dibatasi **500 build per bulan**, dan setiap simpan memicu 1 build. Kumpulkan beberapa perubahan dulu baru tekan Simpan — itu sebabnya admin memakai sistem draf.
+Lama timer ada di `functions/_lib/site.js` (`LIFETIME_MS`). Kalau diubah, ubah juga teks "23 jam 57 menit" di `scripts/build-pages.mjs` dan `public/admin/index.html`.
 
 ## Keamanan
 
-- **Token tidak pernah dikirim ke mana pun selain `api.github.com`.** Secara default disimpan di `sessionStorage` (hilang saat tab ditutup); centang *Ingat token* hanya di perangkat pribadi.
-- Halaman `/admin/` bisa dibuka siapa saja, tetapi tanpa token yang punya akses tulis ke repo, tidak ada yang bisa diubah. Untuk lapisan tambahan, **lindungi `/admin/*` dengan Cloudflare Access** (Zero Trust, ada paket gratis): Zero Trust → Access → Applications → *Self-hosted* → path `/admin`.
-- Gunakan token **fine-grained** yang dibatasi ke repo ini saja, dan cabut bila perangkat hilang.
-- Halaman publik hanya menampilkan URL `https://*.dana.id`; link lain (mis. phishing) otomatis dibuang walau tertulis di `links.json`. Daftar domain diatur di `public/assets/config.js` (`allowedHosts`).
-- Semua teks dirender sebagai teks biasa (bukan HTML) dan `_headers` memasang Content-Security-Policy ketat, jadi judul/catatan berisi skrip tidak akan dieksekusi.
-- Admin dikirim dengan `X-Robots-Tag: noindex` agar tidak muncul di mesin pencari.
+- Password tidak pernah disimpan di repo. Ia hanya ada sebagai secret di Cloudflare.
+- Sesi memakai cookie `HttpOnly`, `SameSite=Strict`, dan `Secure` (di https), ditandatangani HMAC, berlaku 14 hari.
+- Login dibatasi 5 percobaan salah per 15 menit per alamat IP.
+- Semua perubahan data memeriksa asal permintaan dan header khusus, sebagai perlindungan CSRF.
+- Semua teks dirender sebagai teks biasa (bukan HTML), dan `_headers` memasang Content-Security-Policy ketat.
+- Untuk lapisan tambahan, `/admin*` bisa dilindungi Cloudflare Access (Zero Trust).
+- Halaman publik tidak menampilkan URL link yang sudah kedaluwarsa.
 
-## Kustomisasi
+## Batas paket gratis
 
-- Nama situs, tagline, domain yang diizinkan, dan isian awal form admin: `public/assets/config.js`
-- Warna & tampilan: variabel CSS di atas `public/assets/style.css` (otomatis mendukung mode gelap)
-- Judul/deskripsi SEO: `public/index.html`
-
-## Format data (`public/data/links.json`)
-
-```json
-{
-  "version": 1,
-  "updatedAt": "2026-12-19T01:00:00.000Z",
-  "links": [
-    {
-      "id": "uuid",
-      "title": "Kaget Pagi",
-      "url": "https://link.dana.id/kaget?c=XXXX",
-      "note": "Kuota 10 orang",
-      "status": "active",
-      "createdAt": "2026-12-19T01:00:00.000Z",
-      "expiresAt": null
-    }
-  ]
-}
-```
-
-`status`: `active` | `expired` | `hidden`. Bila `expiresAt` terlewati, link otomatis tampil sebagai *Habis* di halaman publik tanpa perlu menyimpan ulang.
-
-File ini juga bisa diedit langsung di GitHub bila perlu.
-
-## Coba di komputer sendiri
-
-```bash
-python3 -m http.server -d public 8080   # lalu buka http://localhost:8080
-```
-
-(Header di `_headers` hanya berlaku di Cloudflare; di lokal fungsi situs tetap jalan.)
-
-## Pemecahan masalah
-
-| Pesan | Penyebab / solusi |
-|---|---|
-| Token tidak valid atau sudah kedaluwarsa | Buat token baru (langkah 3). |
-| Token tidak punya izin | Pastikan **Contents: Read and write** dan token dibatasi ke repo yang benar. |
-| Repo tidak ditemukan… | Cek pemilik/nama repo; token fine-grained harus diberi akses ke repo itu. |
-| Data di GitHub sudah berubah | Klik **Muat ulang**, lalu ulangi perubahan. |
-| Perubahan belum muncul di situs | Tunggu deploy Cloudflare selesai (tab *Deployments*), lalu muat ulang halaman. |
-| Branch tidak ditemukan | Isi kolom Branch sesuai branch produksi di Cloudflare. |
+Cloudflare Pages Functions memakai kuota *Workers* gratis (jumlah request per hari). Halaman publik memuat ulang daftar tiap 1 menit selama tab terlihat. Untuk trafik besar, pertimbangkan paket berbayar atau cache tambahan. Cek batas terbaru di dokumentasi Cloudflare.
 
 ## Catatan
 
-Situs ini **tidak resmi** dan tidak berafiliasi dengan DANA. Peringatan untuk tidak membagikan PIN/OTP sengaja ditampilkan di halaman publik.
-
-Cloudflare kini merekomendasikan *Workers Static Assets* untuk situs statis baru, tetapi Pages tetap berfungsi dan sesuai dengan permintaanmu; struktur folder ini juga bisa dipakai di keduanya.
+Situs ini tidak resmi dan tidak berafiliasi dengan DANA. Hitung mundur hanya menunjukkan batas waktu, sisa kuota DANA Kaget tidak bisa diketahui dari sini.
