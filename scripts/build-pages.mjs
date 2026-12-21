@@ -54,7 +54,7 @@ ${body}
     <nav aria-label="Informasi">${foot}</nav>
     <p>${esc(SITE.name)} tidak resmi dan tidak berafiliasi dengan DANA. Jangan pernah membagikan PIN atau OTP kepada siapa pun.</p>
   </footer>
-${scripts.map((s) => `  <script src="${s}" defer></script>`).join("\n")}
+${[...scripts, "/assets/cursor.js"].map((s) => `  <script src="${s}" defer></script>`).join("\n")}
 </body>
 </html>
 `;

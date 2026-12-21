@@ -306,3 +306,33 @@ main { flex: 1; padding-bottom: 56px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ------------------------------------------------------------ kursor khusus (lihat cursor.js) */
+
+.cursor-dot, .cursor-ring {
+  position: fixed; left: 0; top: 0; z-index: 9999;
+  pointer-events: none; opacity: 0;
+  mix-blend-mode: difference;   /* kuning di atas biru, gelap di atas kertas */
+  transition: opacity 0.2s;
+}
+.cursor-dot i, .cursor-ring i { display: block; border-radius: 50%; }
+.cursor-dot i { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #fff; transition: transform 0.18s; }
+.cursor-ring i {
+  width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  border: 2px solid #fff;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s;
+}
+.cursor-sparks { position: fixed; inset: 0; z-index: 9998; pointer-events: none; overflow: hidden; }
+.spark { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.spark path { fill: var(--stub); stroke: #0e1a3a; stroke-width: 1.4; stroke-linejoin: round; }
+
+html.cursor-on:not(.cursor-native) .cursor-dot,
+html.cursor-on:not(.cursor-native) .cursor-ring { opacity: 1; }
+html.cursor-link .cursor-ring i { transform: scale(1.55); background: rgba(255, 255, 255, 0.22); }
+html.cursor-link .cursor-dot i { transform: scale(0.45); }
+html.cursor-down .cursor-ring i { transform: scale(0.72); }
+html.cursor-link.cursor-down .cursor-ring i { transform: scale(1.2); }
+
+/* Sembunyikan kursor bawaan hanya saat yang khusus aktif; kolom ketik & dialog memakai bawaan. */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor.cursor-native, html.has-cursor.cursor-native * { cursor: revert !important; }

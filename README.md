@@ -88,6 +88,10 @@ Halaman statis dibuat dari satu templat. Untuk mengubah teks (Tentang, Kontak, D
 
 Lama timer ada di `functions/_lib/site.js` (`LIFETIME_MS`). Kalau diubah, ubah juga teks "23 jam 57 menit" di `scripts/build-pages.mjs` dan `public/admin/index.html`.
 
+## Kursor khusus
+
+`public/assets/cursor.js` (gayanya di bagian akhir `site.css`) memasang kursor berupa titik dan cincin yang mengikuti dengan jeda. Cincin membesar di atas tombol dan link, dan klik memunculkan percikan bintang. Kursor ini hanya aktif untuk mouse atau trackpad. Layar sentuh, pengaturan "kurangi gerakan", kolom ketik, dan dialog admin tetap memakai kursor bawaan browser. Untuk mematikannya, hapus baris `<script src="/assets/cursor.js">` (atau hapus dari `scripts/build-pages.mjs`, lalu jalankan skripnya).
+
 ## Keamanan
 
 - Password tidak pernah disimpan di repo. Ia hanya ada sebagai secret di Cloudflare.
